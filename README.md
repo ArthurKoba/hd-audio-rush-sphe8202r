@@ -20,6 +20,12 @@
 - Внешний **JieLi** — закрытая микросхема, интересуют только каналы, проявляющиеся на стороне SPHE.
 - Корпус сохранён в firmware/; карта загружаемых модулей — analysis/modules.csv; штатный архив инструментария — tools/STK_0.2.3.zip.
 
+## Инструменты для проверки MIPS
+
+Для проверки машинного кода основного CPU SPHE8202R используйте [GCCL 3.4.6 Sunplus MIPZ из форка ArthurKoba](https://github.com/ArthurKoba/Fenda_SPA300_HS510_FB714_SB2142/tree/04f0bed33dafd13daac8c719160edeb0f7f44ac1/build/tools/gccl346). Ссылка закреплена за проверенным коммитом `04f0bed`. Для аудио DSP и IOP нужны отдельные инструменты.
+
+С ключами `-m728 -membedded-data` компилятор генерирует `mult_hs` и `multu_hs` для знакового и беззнакового умножения 16-битных операндов. Результат записывается в регистр общего назначения. При проверке через `mipsel-elf-objdump` и `mipsel-elf-as` все 10 выбранных слов из AP1, CD-ROM и WMA после повторной сборки совпали с исходными байтами. Область проверки описана в [задаче #43](https://github.com/ArthurKoba/hd-audio-rush-sphe8202r/issues/43).
+
 ## Repository artifacts
 
 | Path | Size | SHA-256 |
