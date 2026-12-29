@@ -26,6 +26,10 @@
 
 С ключами `-m728 -membedded-data` компилятор генерирует `mult_hs` и `multu_hs` для знакового и беззнакового умножения 16-битных операндов. Результат записывается в регистр общего назначения. При проверке через `mipsel-elf-objdump` и `mipsel-elf-as` все 10 выбранных слов из AP1, CD-ROM и WMA после повторной сборки совпали с исходными байтами. Область проверки описана в [задаче #43](https://github.com/ArthurKoba/hd-audio-rush-sphe8202r/issues/43).
 
+## Проверка аудио DSP SPHE8202R
+
+[Тесты по штатной прошивке](tools/processor-model/sunplus-sphe8202r/validation/) проверяют флаги SLEIGH в Ghidra, сравнивают арифметику MS ADPCM с libsndfile и сверяют машинные слова с выводом [G21](https://github.com/sergev/g21k/blob/4a1ac30113973f051941b1b6a4645f8eb1622011/gcc/README) и [Open21xx](https://github.com/wodz/open21xx/tree/55259d045abf100b83a040c3d2811613855ee96b). Проверка 24-битной арифметики ограничена участком slot-26. Установленный компилятор Sunplus GCCL относится к основному MIPS-процессору.
+
 ## Repository artifacts
 
 | Path | Size | SHA-256 |

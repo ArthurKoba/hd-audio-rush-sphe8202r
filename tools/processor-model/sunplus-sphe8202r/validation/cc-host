@@ -1,0 +1,3 @@
+#!/bin/bash
+H=$(realpath "$(dirname "$0")/..")
+exec gcc -m32 -static -B"$H/lib/gcc/x86_64-linux-gnu/13/32/" -B"$H/lib32/" -I"$H/include/x86_64-linux-gnu" -I/usr/include/x86_64-linux-gnu -std=gnu89 -fcommon -fno-strict-aliasing -fno-pie -no-pie -w "$@"

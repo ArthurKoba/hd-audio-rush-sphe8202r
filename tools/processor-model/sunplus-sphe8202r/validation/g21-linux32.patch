@@ -1,0 +1,137 @@
+diff --git a/gcc/g21k/config/21xx/21xx.c b/gcc/g21k/config/21xx/21xx.c
+index c0225d9..5fbd94f 100644
+--- a/gcc/g21k/config/21xx/21xx.c
++++ b/gcc/g21k/config/21xx/21xx.c
+@@ -2376 +2375,0 @@ void expand_double_move(to, from)
+-  static expand_move_double_mem_to_reg(rtx, rtx, rtx);
+diff --git a/gcc/g21k/config/21xx/21xx.h b/gcc/g21k/config/21xx/21xx.h
+index 03d96fc..d63a128 100644
+--- a/gcc/g21k/config/21xx/21xx.h
++++ b/gcc/g21k/config/21xx/21xx.h
+@@ -701,3 +701,3 @@ extern int register_cost;
+-#define INCLUDE_FILES_LOCATION DEFAULT_TARGET_MACHINE ## "/include"
+-#define CC1_LOCATION           DEFAULT_TARGET_MACHINE ## "/etc/"
+-#define LIB_LOCATION           DEFAULT_TARGET_MACHINE ## "/lib/"
++#define INCLUDE_FILES_LOCATION DEFAULT_TARGET_MACHINE "/include"
++#define CC1_LOCATION           DEFAULT_TARGET_MACHINE "/etc/"
++#define LIB_LOCATION           DEFAULT_TARGET_MACHINE "/lib/"
+diff --git a/gcc/g21xx/c-lex.c b/gcc/g21xx/c-lex.c
+index 94dfeba..ce0e72a 100644
+--- a/gcc/g21xx/c-lex.c
++++ b/gcc/g21xx/c-lex.c
+@@ -216 +216 @@ is_reserved_word (str, len)
+-      {"return",  RETURN, NORID},
++      {"return",  C_RETURN, NORID},
+@@ -1960 +1960 @@ yylex ()
+-	  case LSHIFT:
++	  case C_LSHIFT:
+@@ -2000 +2000 @@ yylex ()
+-	      c = LSHIFT;
++	      c = C_LSHIFT;
+diff --git a/gcc/g21xx/c-parse.in b/gcc/g21xx/c-parse.in
+index 9247e22..b9f7dc2 100644
+--- a/gcc/g21xx/c-parse.in
++++ b/gcc/g21xx/c-parse.in
+@@ -33 +33 @@ ifc
+-%expect 8
++%expect 10
+@@ -132 +132 @@ void yyerror ();
+-%token BREAK CONTINUE RETURN GOTO ASM_KEYWORD TYPEOF ALIGNOF ALIGN
++%token BREAK CONTINUE C_RETURN GOTO ASM_KEYWORD TYPEOF ALIGNOF ALIGN
+@@ -155 +155 @@ void yyerror ();
+-%left <code> LSHIFT RSHIFT
++%left <code> C_LSHIFT RSHIFT
+@@ -497 +497 @@ expr_no_commas:
+-	| expr_no_commas LSHIFT expr_no_commas
++	| expr_no_commas C_LSHIFT expr_no_commas
+@@ -534 +534 @@ primary:
+-			yychar = YYLEX;
++			yychar = yylex();
+@@ -602 +602 @@ end ifobjc
+-			yychar = YYLEX;
++			yychar = yylex();
+@@ -1219 +1219 @@ structsp:
+-		{ $$ = start_struct (RECORD_TYPE, $2);
++		{ $<ttype>$ = start_struct (RECORD_TYPE, $2);
+@@ -1232 +1232 @@ structsp:
+-		{ $$ = start_struct (UNION_TYPE, $2); }
++		{ $<ttype>$ = start_struct (UNION_TYPE, $2); }
+@@ -1242 +1242 @@ structsp:
+-		  $$ = start_enum ($2); }
++		  $<ttype>$ = start_enum ($2); }
+@@ -1248 +1248 @@ structsp:
+-		  $$ = start_enum (NULL_TREE); }
++		  $<ttype>$ = start_enum (NULL_TREE); }
+@@ -1684 +1684 @@ stmt:
+-	| RETURN ';'
++	| C_RETURN ';'
+@@ -1688 +1688 @@ stmt:
+-	| RETURN expr ';'
++	| C_RETURN expr ';'
+@@ -2455 +2455 @@ reservedwords:
+-	| RETURN  { $$ = get_identifier (token_buffer); }
++	| C_RETURN  { $$ = get_identifier (token_buffer); }
+diff --git a/gcc/g21xx/cccp.c b/gcc/g21xx/cccp.c
+index 1feba4a..2a7025f 100644
+--- a/gcc/g21xx/cccp.c
++++ b/gcc/g21xx/cccp.c
+@@ -98,0 +99 @@ static char DIR_SEPARATOR_string[] = { DIR_SEPARATOR, 0 };
++#include <time.h>
+@@ -7770,2 +7771,2 @@ error_from_errno (name)
+-  if (errno < sys_nerr)
+-    fprintf (stderr, "%s: %s\n", name, sys_errlist[errno]);
++  if (errno >= 0)
++    fprintf (stderr, "%s: %s\n", name, strerror(errno));
+@@ -8714,2 +8715,2 @@ perror_with_name (name)
+-  if (errno < sys_nerr)
+-    fprintf (stderr, "%s: %s\n", name, sys_errlist[errno]);
++  if (errno >= 0)
++    fprintf (stderr, "%s: %s\n", name, strerror(errno));
+diff --git a/gcc/g21xx/flow.c b/gcc/g21xx/flow.c
+index 1b3a198..56ef69f 100644
+--- a/gcc/g21xx/flow.c
++++ b/gcc/g21xx/flow.c
+@@ -1950,0 +1951,4 @@ typedef enum {IMPOSSIBLE, SIMPLE, PRE_LOADED, POST_LOADED} post_mod_kind;
++	static post_mod_kind can_post_modify();
++	static void change_to_move_or_delete();
++	static void change_to_post_mod();
++	static void preload_addr();
+@@ -2160,4 +2163,0 @@ PRE_LOADED:
+-	static post_mod_kind can_post_modify();
+-	static void change_to_move_or_delete();
+-	static void change_to_post_mod();
+-	static void preload_addr();
+diff --git a/gcc/g21xx/gcc.c b/gcc/g21xx/gcc.c
+index fafe89f..c3c3ff4 100644
+--- a/gcc/g21xx/gcc.c
++++ b/gcc/g21xx/gcc.c
+@@ -4089,2 +4089,2 @@ pfatal_with_name (name)
+-  if (errno < sys_nerr)
+-    s = concat ("%s: ", sys_errlist[errno], "");
++  if (errno >= 0)
++    s = concat ("%s: ", strerror(errno), "");
+@@ -4102,2 +4102,2 @@ perror_with_name (name)
+-  if (errno < sys_nerr)
+-    s = concat ("%s: ", sys_errlist[errno], "");
++  if (errno >= 0)
++    s = concat ("%s: ", strerror(errno), "");
+@@ -4115 +4115 @@ perror_exec (name)
+-  if (errno < sys_nerr)
++  if (errno >= 0)
+@@ -4117 +4117 @@ perror_exec (name)
+-		sys_errlist[errno], "");
++		strerror(errno), "");
+diff --git a/gcc/g21xx/gvarargs.h b/gcc/g21xx/gvarargs.h
+index 1c7696a..fb71098 100644
+--- a/gcc/g21xx/gvarargs.h
++++ b/gcc/g21xx/gvarargs.h
+@@ -80 +80 @@
+-#define va_dcl    int __builtin_va_alist; __va_ellipsis
++#define va_dcl    int __builtin_va_alist;
+diff --git a/gcc/g21xx/tree.h b/gcc/g21xx/tree.h
+index 43b5c05..c7410b2 100644
+--- a/gcc/g21xx/tree.h
++++ b/gcc/g21xx/tree.h
+@@ -1493 +1493 @@ extern tree gettags				PROTO((void));
+-#define PUT_SEG_ATTR(D,S) ((tree) (DECL_LANG_SPECIFIC (D)) = (S))
++#define PUT_SEG_ATTR(D,S) ((DECL_LANG_SPECIFIC (D)) = (void *)(S))

@@ -1223,6 +1223,12 @@ with : codec_ce_phase=1 {
     alu_flags_sub(x, y, r);
 }
 
+:NONE "=" ALUX "AND" ALUY is type9=5 & z18=0 & amf5=28 & ALUX & ALUY & t4_dreg=0xa & dreg4=0xa
+{
+    local r:2 = ALUX & ALUY;
+    alu_flags_logic(r);
+}
+
 :AR "=" ALUX "+" ALUY "," DReg4 "=" DReg is type9=5 & z18=0 & amf5=19 & ALUX & ALUY & DReg4 & DReg
 {
     local x:2 = ALUX;
