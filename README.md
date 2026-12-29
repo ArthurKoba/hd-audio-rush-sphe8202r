@@ -4,6 +4,9 @@
 
 **Конечный продукт и сценарий TV-приставки:** [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md).
 **Границы исследования:** [docs/RECONSTRUCTION_SCOPE.md](docs/RECONSTRUCTION_SCOPE.md).
+
+[SPHE8202R — сборка DSP3 и источники по архивам Sunplus](evidence/8202R_071217.md)
+
 **Общий прогресс и чек-листы:** **[GitHub Issue #43](https://github.com/ArthurKoba/hd-audio-rush-sphe8202r/issues/43)**. **USB Host → прямой Wi-Fi/Bluetooth-модуль:** **[Issue #48](https://github.com/ArthurKoba/hd-audio-rush-sphe8202r/issues/48)**.
 **Обязательный контекст:** [AGENTS.md](AGENTS.md).
 
